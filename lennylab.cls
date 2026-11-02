@@ -40,6 +40,8 @@
 %   \widefig{width}{file}{caption}{label}  width as a fraction of \fullwidth
 % Blocks:
 %   question / answer environments, definition{term}, quote
+%   exercise{title}: "Exercise N" tab on a question band; title to contents
+%   and bookmark only. \begin{exercise}[Exercise 4b]{title}: custom tab
 % Notes can't go inside boxes (tables, question/answer, figures): LaTeX
 % only places margin notes from running text.
 \NeedsTeXFormat{LaTeX2e}
@@ -212,6 +214,48 @@
   left skip = 0.25in,
   before skip = 8pt, after skip = 16pt,
   halign = flush left}
+
+% ---------- Exercises ----------
+% \begin{exercise}{DAC monotonicity} restated question \end{exercise}
+%   -> a dark brown "Exercise 1" tab on a question band with a brown rule
+%   across the top. The title isn't printed: it goes to the contents and
+%   the PDF bookmark ("Exercise 1: DAC monotonicity"), and the block starts
+%   on a new page when there's less than \sectionneedspace left, like a
+%   section. Follow it with an answer, as with a question.
+% \begin{exercise}[Exercise 4b]{title} ... -> custom tab, counter untouched
+% Exercises have their own counter, so a report can mix them with sections.
+% White on labAccent is too faint for the tab, so it gets a darker brown.
+\definecolor{labTab}{HTML}{7D6240}
+\newcounter{exercise}
+\NewTColorBox{@labexercise}{m}{%
+  enhanced, unbreakable,
+  colback = labBand, colframe = labTab,
+  boxrule = 0pt, toprule = 1.5pt, sharp corners,
+  left = 10pt, right = 8pt, top = 6pt, bottom = 7pt, boxsep = 0pt,
+  before skip = 0pt, after skip = 8pt,
+  fontupper = \sffamily\fontsize{10}{13.2}\selectfont,
+  halign = flush left,
+  title = {#1},
+  attach boxed title to top left,
+  coltitle = white,
+  fonttitle = \sffamily\bfseries\fontsize{11}{13}\selectfont,
+  boxed title style = {colback = labTab, boxrule = 0pt, arc = 3pt,
+    sharp corners = south, left = 8pt, right = 8pt, top = 3pt, bottom = 2pt,
+    boxsep = 0pt}}
+% The heading is a \section* that prints nothing (its -\baselineskip after
+% skip takes back the empty line), kept for the page-break check, the
+% contents line and the bookmark. The format change stays inside the
+% environment, so ordinary sections in the same report are untouched.
+\NewDocumentEnvironment{exercise}{o m}
+  {\par
+   \IfNoValueTF{#1}
+     {\refstepcounter{exercise}\def\@exlabel{Exercise~\theexercise}}
+     {\def\@exlabel{#1}}%
+   \titleformat{\section}[block]{}{}{0pt}{\@gobble}%
+   \titlespacing*{\section}{0pt}{18pt plus 4pt minus 2pt}{-\baselineskip}%
+   \section*{\texorpdfstring{\headlabel{\@exlabel}}{\@exlabel: }#2}%
+   \begin{@labexercise}{\@exlabel}}
+  {\end{@labexercise}}
 
 % ---------- Definitions and quotes ----------
 % \begin{definition}{Time constant} ... \end{definition}: the term in Myriad
